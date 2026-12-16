@@ -1,0 +1,13 @@
+{
+  "name": "kabani-mini-billing-modern",
+  "version": "2.0.0",
+  "private": true,
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "install:all": "npm install --prefix frontend && npm install --prefix services/gateway && npm install --prefix services/auth-service && npm install --prefix services/billing-service && npm install --prefix worker",
+    "dev": "concurrently -k -n FRONTEND,GATEWAY,AUTH,BILLING,WORKER -c blue,magenta,green,yellow,cyan \"npm run dev --prefix frontend\" \"npm run dev --prefix services/gateway\" \"npm run dev --prefix services/auth-service\" \"npm run dev --prefix services/billing-service\" \"npm run dev --prefix worker\"",
+    "seed": "npm run seed --prefix services/auth-service",
+    "check": "node scripts/check-backend.js"
+  },
+  "devDependencies": { "concurrently": "9.2.1" }
+}

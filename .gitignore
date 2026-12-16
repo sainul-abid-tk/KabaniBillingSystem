@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+frontend/.env.local
+coverage/
+.DS_Store
+npm-debug.log*
+*.log
+
+# Generated on the Linux host after the domain TLS certificate is issued
+infrastructure/nginx/default.ssl.conf
