@@ -7,7 +7,8 @@ import { LayoutDashboard, Users, ReceiptText, LogOut, Menu, WalletCards } from "
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import NotificationBell from "@/components/NotificationBell";
-
+import { useState } from "react";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/customers", label: "Customers", icon: Users },
@@ -15,19 +16,22 @@ const navigation = [
 ];
 
 export default function AppShell({ children }) {
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: user } = useQuery({ queryKey: queryKeys.me, queryFn: () => api.get("/auth/me"), retry: false });
-  const logout = useMutation({
-    mutationFn: () => api.post("/auth/logout", {}),
-    onSettled: () => {
-      queryClient.clear();
-      router.replace("/login");
-    },
-  });
+ const logout = useMutation({
+  mutationFn: () => api.post("/auth/logout", {}),
+  onSettled: () => {
+    setLogoutDialogOpen(false);
+    queryClient.clear();
+    router.replace("/login");
+  },
+});
 
   return (
+    <>
     <div className="min-h-screen bg-[#f7f8fc] lg:flex">
       <aside className="hidden w-64 shrink-0 flex-col bg-[#111a2e] px-5 py-6 text-white lg:flex">
         <Link href="/dashboard" className="mb-10 flex items-center gap-3 px-2">
@@ -52,7 +56,7 @@ export default function AppShell({ children }) {
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white lg:hidden"><WalletCards size={19}/></span>
             <div><p className="text-sm font-semibold text-slate-900">Good to see you{user?.name ? `, ${user.name.split(" ")[0]}` : ""}</p><p className="text-xs text-slate-500">Here’s your billing workspace</p></div>
           </div>
-          <div className="flex items-center gap-3"><NotificationBell /><div className="hidden text-right sm:block"><p className="text-sm font-semibold text-slate-800">{user?.name || "Administrator"}</p><p className="text-xs text-slate-500">{user?.email || "Admin account"}</p></div><button onClick={() => logout.mutate()} disabled={logout.isPending} title="Sign out" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><LogOut size={17}/></button></div>
+          <div className="flex items-center gap-3"><NotificationBell /><div className="hidden text-right sm:block"><p className="text-sm font-semibold text-slate-800">{user?.name || "Administrator"}</p><p className="text-xs text-slate-500">{user?.email || "Admin account"}</p></div><button onClick={() => setLogoutDialogOpen(true)} disabled={logout.isPending} title="Sign out" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><LogOut size={17}/></button></div>
         </header>
         <nav className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
           {navigation.map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${pathname.startsWith(item.href) ? "bg-blue-50 text-blue-700" : "text-slate-600"}`}><Icon size={15}/>{item.label}</Link>; })}
@@ -61,5 +65,16 @@ export default function AppShell({ children }) {
         <main className="mx-auto w-full max-w-[1500px] px-4 py-7 md:px-8 md:py-9">{children}</main>
       </div>
     </div>
+            <ConfirmDialog
+  open={logoutDialogOpen}
+  title="Sign out?"
+  description="Are you sure you want to sign out of your billing workspace?"
+  confirmLabel="Yes, sign out"
+  cancelLabel="Stay logged in"
+  onCancel={() => setLogoutDialogOpen(false)}
+  onConfirm={() => logout.mutate()}
+  isLoading={logout.isPending}
+/>
+            </>
   );
 }
