@@ -48,8 +48,11 @@ export default function LoginForm() {
               {login.isError && <div role="alert" className="rounded-xl bg-rose-50 px-3.5 py-3 text-sm text-rose-700">{getErrorMessage(login.error, "Unable to sign in")}</div>}
               <button className="btn-primary w-full py-3" type="submit" disabled={login.isPending}>{login.isPending ? "Signing in…" : <>Sign in <ArrowRight size={17}/></>}</button>
             </form>
-            <div className="mt-6 rounded-xl bg-slate-50 p-3.5 text-xs text-slate-500"><strong className="text-slate-700">Demo account</strong><br/>admin@billingdemo.com · Demo@12345<br/><span className="mt-1 block">Change these credentials before public deployment.</span></div>
-          </div>
+           <div className="mt-6 rounded-xl bg-slate-50 p-3.5 text-xs text-slate-500">
+  <strong className="text-slate-700">Demo account</strong>
+  <br />
+  admin@billingdemo.com · Demo@12345
+</div>
           <p className="mt-5 text-center text-xs text-slate-400">Secure access · Billing workspace</p>
         </div>
       </section>
