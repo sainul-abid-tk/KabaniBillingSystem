@@ -55,6 +55,7 @@ export default function LoginForm() {
 </div>
           <p className="mt-5 text-center text-xs text-slate-400">Secure access · Billing workspace</p>
         </div>
+  </div>
       </section>
     </div>
   );
